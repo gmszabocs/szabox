@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#060607">
+    <meta name="description" content="Kolumbán Szabolcs alkotói univerzuma. Fedezd fel a keringő világokat!">
+    <title>Univerzum | Kolumbán Szabolcs | szabox.hu</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        :root { color-scheme: dark; --lava: #FF5722; --paper: #fafafa; --muted: #9c9caa; }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; background: #060607; color: var(--paper); }
+        body { font-family: 'Google Sans', 'Inter', Arial, sans-serif; background-image: radial-gradient(ellipse at 50% 52%, #20202455, transparent 62%); background-attachment: fixed; }
+        button, a { -webkit-tap-highlight-color: transparent; }
+        button { font: inherit; }
+        a { color: inherit; text-decoration: none; }
+        button, a { touch-action: manipulation; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+        .shell { position: relative; z-index: 1; display: grid; grid-template-rows: auto minmax(0,1fr) auto; height: 100vh; height: 100svh; min-height: 320px; }
+        .header { position: relative; z-index: 20; border-bottom: 1px solid #ffffff0c; }
+        .header-inner { max-width: 1280px; margin: auto; min-height: 76px; padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .brand { font-size: 20px; font-weight: 700; letter-spacing: -.5px; }
+        .nav { display: flex; align-items: center; gap: 30px; font-size: 14px; }
+        .nav a { transition: color .25s, text-shadow .25s; }
+        .nav a:hover, .nav a:focus-visible { color: var(--lava); }
+        .nav a[aria-current] { color: var(--lava); text-shadow: 0 0 20px #ff572277; }
+        .menu-toggle { display: none; width: 44px; height: 44px; padding: 10px; border: 0; background: transparent; color: var(--paper); cursor: pointer; }
+        .menu-toggle svg { display: block; width: 24px; height: 24px; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--lava); outline-offset: 5px; }
+        .space { position: relative; width: 100%; max-width: 1920px; margin-inline: auto; min-height: 0; overflow: hidden; isolation: isolate; background: transparent; }
+        body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .055; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E"); }
+        #cosmos { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+        .heading { position: absolute; top: clamp(24px, 4vh, 40px); left: 50%; width: calc(100% - 48px); transform: translateX(-50%); text-align: center; z-index: 5; pointer-events: none; }
+        .eyebrow { display: block; margin: 0 0 10px; font-size: 12px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: #898992; }
+        h1 { margin: 0; font-size: clamp(27px, 3.4vw, 46px); line-height: 1.1; font-weight: 400; letter-spacing: -.055em; }
+        .planet-layer { position: absolute; inset: 0; z-index: 6; }
+        .planet { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; will-change: transform; }
+        .planet:focus-visible { outline: 1px solid var(--lava); outline-offset: 4px; z-index: 10; }
+        .planet-dot { display: block; position: relative; width: var(--size); height: var(--size); border-radius: 50%; background: radial-gradient(circle at 30% 25%, #fff, #d6d6dd 58%, #8c8c96); box-shadow: 0 0 18px #ffffff18, 0 0 50px #ffffff07; transition: background .3s, box-shadow .3s, transform .3s; }
+        .planet-dot::after { content: ''; position: absolute; inset: -7px; border: 1px solid #ffffff19; border-radius: 50%; transition: border-color .3s, transform .3s; }
+        .planet.small .planet-dot::after { inset: -5px; border-color: #ffffff10; }
+        .planet-label { position: absolute; left: calc(50% + var(--size) / 2 + 19px); top: 50%; transform: translate(-5px,-50%); opacity: 0; pointer-events: none; white-space: nowrap; max-width: min(230px, 40vw); overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 1.5; letter-spacing: .04em; font-weight: 500; color: var(--paper); transition: opacity .25s, transform .25s, color .25s; text-shadow: 0 1px 9px #000; }
+        .planet.label-left .planet-label { left: auto; right: calc(50% + var(--size) / 2 + 19px); transform: translate(5px,-50%); text-align: right; }
+        .planet:hover .planet-dot, .planet:focus-visible .planet-dot, .planet.is-visited .planet-dot { background: var(--lava); box-shadow: 0 0 19px #ff57225c, 0 0 60px #ff57221f; }
+        .planet:hover .planet-dot, .planet:focus-visible .planet-dot { transform: scale(1.13); }
+        .planet:hover .planet-dot::after, .planet:focus-visible .planet-dot::after, .planet.is-visited .planet-dot::after { border-color: #ff572254; }
+        .planet:hover .planet-label, .planet:focus-visible .planet-label { opacity: 1; transform: translate(0,-50%); color: var(--lava); }
+        .hint { position: absolute; left: clamp(24px, 5vw, 72px); bottom: 25px; margin: 0; font-size: 12px; line-height: 1.6; letter-spacing: .04em; color: #8d8d98; z-index: 7; pointer-events: none; }
+        .motion-toggle { position: absolute; right: 24px; bottom: 16px; z-index: 8; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #ffffff19; border-radius: 50%; background: #101013aa; color: #a4a4b0; cursor: pointer; transition: border-color .2s, color .2s; }
+        .motion-toggle:hover { color: var(--paper); border-color: #ffffff55; }
+        .motion-toggle svg { width: 15px; height: 15px; }
+        .toast { position: absolute; z-index: 15; left: 50%; bottom: 76px; transform: translate(-50%,8px); width: max-content; max-width: calc(100% - 40px); border: 1px solid #ffffff26; background: #151518f2; color: #dddde3; padding: 12px 18px; border-radius: 12px; font-size: 14px; line-height: 1.5; text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+        .toast.is-visible { opacity: 1; transform: translate(-50%,0); }
+        footer { position: relative; z-index: 10; text-align: center; padding: 19px 20px calc(19px + env(safe-area-inset-bottom)); border-top: 1px solid #ffffff0a; color: #93939e; font-size: 12px; letter-spacing: .025em; }
+        noscript p { position: absolute; top: 45%; width: 100%; padding: 20px; text-align: center; color: #fafafa; }
+        @media (max-width: 850px) {
+            .header-inner { min-height: 68px; padding: 8px 20px; }
+            .brand { font-size: 18px; }
+            .menu-toggle { display: block; }
+            .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 16px 24px 24px; background: #0c0c10f5; border-bottom: 1px solid #ffffff19; flex-direction: column; align-items: stretch; gap: 0; }
+            .nav.is-open { display: flex; }
+            .nav a { padding: 13px 0; }
+            .heading { top: 24px; left: 50%; }
+            .planet-label { opacity: 1; transform: translate(0,-50%); }
+            .planet.label-left .planet-label { transform: translate(0,-50%); }
+            .eyebrow { font-size: 11px; margin-bottom: 8px; }
+            .hint { left: 24px; bottom: 22px; max-width: calc(100% - 95px); }
+            .motion-toggle { right: 18px; }
+            footer { font-size: 12px; padding-top: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+        }
+        @media (hover: none), (pointer: coarse) {
+            .planet-label { opacity: 1; transform: translate(0,-50%); font-size: 14px; }
+            .planet.label-left .planet-label { transform: translate(0,-50%); }
+            .planet.is-visited .planet-label { color: var(--lava); }
+        }
+        @media (max-width: 500px) { .planet-label { left: 50%; top: calc(50% + var(--size) / 2 + 10px); transform: translate(-50%,0); max-width: 132px; text-align: center; }
+            .planet.label-left .planet-label { right: auto; left: 50%; transform: translate(-50%,0); text-align: center; }
+            .planet:hover .planet-label, .planet:focus-visible .planet-label { transform: translate(-50%,0); }
+        }
+        @media (max-height: 500px) {
+            .heading { top: 12px; }
+            h1 { font-size: 24px; }
+            .eyebrow { display: inline; margin: 0 10px 0 0; font-size: 11px; letter-spacing: .14em; vertical-align: middle; }
+        }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } .planet { will-change: auto; } }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <header class="header">
+        <div class="header-inner">
+            <a class="brand" href="index.html">Kolumbán Szabolcs</a>
+            <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Menü megnyitása" aria-expanded="false" aria-controls="main-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+            <nav class="nav" id="main-nav" aria-label="Főmenü">
+                <a href="index.html"> Vissza a szabox.hu rendszerbe</a>
+            </nav>
+        </div>
+    </header>
+    <main class="space" id="space" aria-labelledby="page-title">
+        <canvas id="cosmos" aria-hidden="true"></canvas>
+        <div class="heading"><h1 id="page-title"><span class="eyebrow">Kolumbán Szabolcs alkotói tér</span> univerzum</h1></div>
+        <div class="planet-layer" id="planets" role="navigation" aria-label="Az univerzum kilenc világa"></div>
+        <p class="hint" id="hint">Minden pont egy másik világ.</p>
+        <button type="button" class="motion-toggle" id="motion-toggle" aria-label="Mozgás szüneteltetése" aria-pressed="false" title="Mozgás szüneteltetése"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg></button>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <noscript><p>A keringő linkek megjelenítéséhez engedélyezd a JavaScriptet.</p></noscript>
+    </main>
+    <footer>© 2026 Kolumbán Szabolcs - szabox.hu</footer>
+</div>
+<script>
+    /* ================================================================
+       EZT A LISTÁT SZERKESZD: title = megjelenő név, url = hivatkozás.
+       Példa: { id: 'link-1', title: 'Saját oldalam', url: 'https://pelda.hu', ... }
+       A 4 large pont nagyobb, az 5 small pont kisebb. Az id maradjon egyedi.
+       A kitöltött linkek automatikusan új lapon nyílnak meg.
+       ================================================================ */
+    const UNIVERZUM_LINKS = [
+        { id: 'link-1', title: 'www.szabox.hu', url: 'https://szabox.hu/', size: 'large', diameter: 34, orbit: .35, phase: .8, period: 84 },
+        { id: 'link-2', title: 'Képzőművészeti weboldal', url: 'https://gmszabocs.github.io/festmenyek_eng.html', size: 'large', diameter: 27, orbit: .55, phase: 3.6, period: 113 },
+        { id: 'link-3', title: 'Hamarosan! - heelsguy ™ - street art', url: '', size: 'large', diameter: 38, orbit: .77, phase: 5.3, period: 148 },
+        { id: 'link-4', title: 'Hamarosan! - PENNATOK ™', url: '', size: 'large', diameter: 30, orbit: 1, phase: 2.5, period: 185 },
+        { id: 'link-5', title: 'Instagram', url: 'https://www.instagram.com/gm_szabocs/', size: 'small', diameter: 12, orbit: .21, phase: 4, period: 67 },
+        { id: 'link-6', title: 'Facebook (személyes)', url: 'https://www.facebook.com/szabolcs.kolumban/', size: 'small', diameter: 16, orbit: .65, phase: 1.6, period: 128 },
+        { id: 'link-7', title: 'Facebook (üzleti)', url: 'https://www.facebook.com/profile.php?id=61593678674418', size: 'small', diameter: 14, orbit: .88, phase: 6.05, period: 167 },
+        { id: 'link-8', title: 'LinkedIn', url: 'https://www.linkedin.com/in/szabolcskolumban/', size: 'small', diameter: 11, orbit: .44, phase: .05, period: 101 },
+        { id: 'link-9', title: 'Behance', url: 'https://www.behance.net/szabolcskolumban', size: 'small', diameter: 15, orbit: .94, phase: 4.45, period: 176 }
+    ];
+
+    (() => {
+        'use strict';
+        const space = document.getElementById('space');
+        const canvas = document.getElementById('cosmos');
+        const ctx = canvas.getContext('2d');
+        const layer = document.getElementById('planets');
+        const toast = document.getElementById('toast');
+        const motionButton = document.getElementById('motion-toggle');
+        const menuButton = document.getElementById('menu-toggle');
+        const nav = document.getElementById('main-nav');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const STORAGE_KEY = 'szabox-univerzum-visited-v1';
+        const TAU = Math.PI * 2;
+        let activeId = null;
+        let width = 1, height = 1, dpr = 1, cx = 0, cy = 0, rx = 0, ry = 0;
+        let stars = [], trail = [], points = [], toastTimer = 0, frame = 0, lastTime = 0, lastDraw = 0, time = 0;
+        let paused = reducedMotion.matches;
+        let bounds = space.getBoundingClientRect();
+
+        function readActive() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+                // A korábbi többpontos mentésből is csak az utolsó marad aktív.
+                const candidate = Array.isArray(saved) ? saved[saved.length - 1] : saved;
+                activeId = UNIVERZUM_LINKS.some(link => link.id === candidate) ? candidate : null;
+            } catch (_) { /* Tiltott tárhely esetén a kiválasztás a megnyitott lapon él tovább. */ }
+        }
+        function paintActive() {
+            points.forEach(point => point.element.classList.toggle('is-visited', point.config.id === activeId));
+        }
+        function refreshActive() {
+            readActive();
+            paintActive();
+        }
+        function markActive(point) {
+            activeId = point.config.id;
+            paintActive();
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(activeId)); } catch (_) {}
+        }
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('is-visible');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 3300);
+        }
+        function linkURL(value) {
+            if (!value || !value.trim()) return '';
+            try {
+                const url = new URL(value, window.location.href);
+                return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+            } catch (_) { return ''; }
+        }
+        readActive();
+        points = UNIVERZUM_LINKS.map(config => {
+            const element = document.createElement('a');
+            const destination = linkURL(config.url);
+            element.className = 'planet ' + config.size;
+            element.href = destination || '#';
+            element.target = '_blank';
+            element.rel = 'noopener noreferrer';
+            element.style.setProperty('--size', config.diameter + 'px');
+            element.setAttribute('aria-label', config.title + (destination ? ' – megnyitás új lapon' : ' – a hivatkozás még nincs beállítva'));
+            element.dataset.linkId = config.id;
+            const dot = document.createElement('span');
+            dot.className = 'planet-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            const label = document.createElement('span');
+            label.className = 'planet-label';
+            label.textContent = config.title;
+            label.setAttribute('aria-hidden', 'true');
+            element.append(dot, label);
+            const point = { config, element, angle: config.phase, hovered: false, focused: false };
+            element.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') point.hovered = true; });
+            element.addEventListener('pointerleave', () => { point.hovered = false; });
+            element.addEventListener('focus', () => { point.focused = activeId !== config.id; });
+            element.addEventListener('blur', () => { point.focused = false; });
+            function activate(event) {
+                if (event.type === 'auxclick' && event.button !== 1) return;
+                markActive(point);
+                point.hovered = point.focused = false;
+                if (!destination) {
+                    event.preventDefault();
+                    showToast(config.title + ': a hivatkozást később tudod megadni.');
+                }
+                render(0);
+            }
+            element.addEventListener('click', activate);
+            element.addEventListener('auxclick', activate);
+            layer.appendChild(element);
+            return point;
+        });
+        refreshActive();
+
+        function setMenu(open) {
+            nav.classList.toggle('is-open', open);
+            menuButton.setAttribute('aria-expanded', String(open));
+            menuButton.setAttribute('aria-label', open ? 'Menü bezárása' : 'Menü megnyitása');
+        }
+        menuButton.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
+        nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') { setMenu(false); menuButton.focus(); }
+        });
+        document.addEventListener('pointerdown', event => { if (!event.target.closest('.header')) setMenu(false); });
+
+        function resize() {
+            bounds = space.getBoundingClientRect();
+            width = Math.max(1, bounds.width); height = Math.max(1, bounds.height);
+            dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+            if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            cx = width * .5;
+            const topReserve = height < 300 ? 80 : 112;
+            const bottomReserve = height < 300 ? 40 : 70;
+            const usable = Math.max(60, height - topReserve - bottomReserve);
+            cy = topReserve + usable * .5;
+            rx = Math.max(34, width * .5 - (width < 550 ? 43 : 80));
+            ry = Math.max(24, usable * .5);
+            stars = Array.from({ length: width < 600 ? 80 : 180 }, () => ({ x: Math.random() * width, y: Math.random() * height, r: .3 + Math.random() * 1.05, phase: Math.random() * TAU, speed: .1 + Math.random() * .25 }));
+            trail = [];
+            render(0);
+        }
+        function position(point, dt) {
+            if (!paused && !point.hovered && !point.focused) point.angle += dt * TAU / point.config.period;
+            const x = cx + Math.cos(point.angle) * rx * point.config.orbit;
+            const y = cy + Math.sin(point.angle) * ry * point.config.orbit;
+            point.element.style.transform = 'translate3d(' + (x - 28).toFixed(2) + 'px,' + (y - 28).toFixed(2) + 'px,0)';
+            point.element.classList.toggle('label-left', x > width * .65);
+        }
+        function render(dt) {
+            points.forEach(point => position(point, dt));
+            if (!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+            for (const star of stars) {
+                const alpha = .18 + .43 * (.5 + .5 * Math.sin(star.phase + time * .35));
+                const x = (star.x + Math.sin(time * .025 + star.phase) * 9 + width) % width;
+                const y = (star.y + time * star.speed * .6) % height;
+                ctx.fillStyle = 'rgba(230,230,242,' + alpha.toFixed(3) + ')';
+                ctx.beginPath(); ctx.arc(x, y, star.r, 0, TAU); ctx.fill();
+            }
+            ctx.lineWidth = 1;
+            for (const point of points) {
+                ctx.strokeStyle = 'rgba(210,210,230,.055)';
+                ctx.beginPath(); ctx.ellipse(cx, cy, rx * point.config.orbit, ry * point.config.orbit, 0, 0, TAU); ctx.stroke();
+            }
+            const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, 38);
+            core.addColorStop(0, 'rgba(255,87,34,.10)'); core.addColorStop(1, 'rgba(255,87,34,0)');
+            ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, 38, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#e6e2dd'; ctx.beginPath(); ctx.arc(cx, cy, 2.2, 0, TAU); ctx.fill();
+            const now = performance.now();
+            trail = trail.filter(p => now - p.time < 340);
+            if (finePointer.matches && !reducedMotion.matches && trail.length > 1) {
+                ctx.lineCap = 'round';
+                for (let i = 1; i < trail.length; i++) {
+                    const alpha = Math.max(0, 1 - (now - trail[i].time) / 340);
+                    ctx.lineWidth = .4 + 1.8 * alpha;
+                    ctx.strokeStyle = 'rgba(255,125,83,' + (alpha * .65).toFixed(3) + ')';
+                    ctx.beginPath(); ctx.moveTo(trail[i-1].x, trail[i-1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke();
+                }
+            }
+        }
+        function tick(now) {
+            const interval = finePointer.matches ? 1000 / 60 : 1000 / 30;
+            if (now - lastDraw >= interval - 1) {
+                const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
+                lastTime = now; lastDraw = now;
+                if (!paused) time += dt;
+                render(paused ? 0 : dt);
+            }
+            if (!document.hidden && (!paused || trail.length)) frame = requestAnimationFrame(tick);
+            else frame = 0;
+        }
+        function start() {
+            if (!frame && !document.hidden) { lastTime = lastDraw = 0; frame = requestAnimationFrame(tick); }
+        }
+        function updateMotionButton() {
+            const label = paused ? 'Mozgás folytatása' : 'Mozgás szüneteltetése';
+            motionButton.setAttribute('aria-label', label);
+            motionButton.setAttribute('title', label);
+            motionButton.setAttribute('aria-pressed', String(paused));
+            motionButton.querySelector('path').setAttribute('d', paused ? 'M6 3.5 16 10 6 16.5z' : 'M5 4h3v12H5zm7 0h3v12h-3z');
+        }
+        motionButton.addEventListener('click', () => { paused = !paused; updateMotionButton(); start(); });
+        reducedMotion.addEventListener('change', () => { paused = reducedMotion.matches; trail = []; updateMotionButton(); start(); });
+        space.addEventListener('pointermove', event => {
+            if (!finePointer.matches || reducedMotion.matches || event.pointerType === 'touch') return;
+            trail.push({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, time: performance.now() });
+            if (trail.length > 24) trail.shift();
+            start();
+        }, { passive: true });
+        space.addEventListener('pointerleave', () => { trail = []; });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) { cancelAnimationFrame(frame); frame = 0; trail = []; }
+            else { refreshActive(); start(); }
+        });
+        window.addEventListener('pageshow', () => { refreshActive(); start(); });
+        window.addEventListener('storage', event => { if (event.key === STORAGE_KEY || event.key === null) refreshActive(); });
+        if ('ResizeObserver' in window) new ResizeObserver(resize).observe(space);
+        else window.addEventListener('resize', resize, { passive: true });
+        window.addEventListener('scroll', () => { bounds = space.getBoundingClientRect(); }, { passive: true });
+        updateMotionButton(); resize(); start();
+    })();
+</script>
+</body>
+</html>

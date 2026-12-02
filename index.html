@@ -14,6 +14,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script>document.documentElement.classList.add('underline-motion');</script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -33,10 +34,32 @@
             left: -2%;
             width: 104%;
             height: 8px;
-            background-color: #FF5722;
+            background: repeating-linear-gradient(to right, #FF5722 0 14px, transparent 14px 21px);
             z-index: -1;
             transform: rotate(-2deg);
             border-radius: 4px;
+            pointer-events: none;
+        }
+        /* A főcím alatt folytonos, a többi cím alatt szaggatott vonal. */
+        .underline-playful--solid::after {
+            background: #FF5722;
+        }
+        .underline-motion .underline-playful::after {
+            clip-path: inset(0 100% 0 0);
+        }
+        .underline-motion .underline-playful.is-underlined::after {
+            animation: underline-draw 1.15s cubic-bezier(.22, 1, .36, 1) .25s both;
+        }
+        @keyframes underline-draw {
+            from { clip-path: inset(0 100% 0 0); }
+            to { clip-path: inset(0 0 0 0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .underline-motion .underline-playful::after,
+            .underline-motion .underline-playful.is-underlined::after {
+                animation: none;
+                clip-path: inset(0 0 0 0);
+            }
         }
         .portfolio-card {
             overflow: hidden;
@@ -175,6 +198,81 @@ body.dark .hy-badge__svg {
     opacity: 0;
   }
 }
+
+        /* Univerzum – fényudvar és apró csillanások egérre / billentyűzetes fókuszra. */
+        .universe-link {
+            position: relative;
+            display: inline-flex;
+            align-self: flex-start;
+            isolation: isolate;
+            white-space: nowrap;
+            border-radius: 4px;
+            transition: color .3s ease, text-shadow .3s ease;
+        }
+        .universe-link::before,
+        .universe-link::after {
+            content: '';
+            position: absolute;
+            pointer-events: none;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity .35s ease, transform .45s ease;
+        }
+        .universe-link::before {
+            inset: -12px -18px;
+            background:
+                radial-gradient(ellipse at 30% 55%, rgba(255,87,34,.48), transparent 62%),
+                radial-gradient(ellipse at 75% 40%, rgba(168,85,247,.40), transparent 65%);
+            filter: blur(9px);
+            transform: scale(.7);
+        }
+        .universe-link::after {
+            inset: -10px -14px;
+            background:
+                radial-gradient(circle at 8% 30%, #FF5722 0 1px, transparent 2px),
+                radial-gradient(circle at 86% 12%, #a855f7 0 1px, transparent 2px),
+                radial-gradient(circle at 95% 76%, #FF5722 0 1.3px, transparent 2.5px),
+                radial-gradient(circle at 25% 94%, #c084fc 0 1px, transparent 2px);
+            transform: translateY(3px) scale(.85);
+        }
+        .universe-link:hover,
+        .universe-link:focus-visible {
+            color: #FF5722;
+            text-shadow: 0 0 10px rgba(255,87,34,.5), 0 0 22px rgba(168,85,247,.35);
+        }
+        .universe-link:hover::before,
+        .universe-link:focus-visible::before {
+            opacity: 1;
+            transform: scale(1);
+            animation: universe-glow 2s ease-in-out .35s infinite alternate;
+        }
+        .universe-link:hover::after,
+        .universe-link:focus-visible::after {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            animation: universe-sparkle 1.7s ease-in-out .35s infinite alternate;
+        }
+        .universe-link:focus-visible {
+            outline: 2px solid #FF5722;
+            outline-offset: 6px;
+        }
+        @keyframes universe-glow {
+            from { opacity: .7; transform: scale(.95); }
+            to { opacity: 1; transform: scale(1.12); }
+        }
+        @keyframes universe-sparkle {
+            from { opacity: .5; transform: translateY(1px) scale(.97); }
+            to { opacity: 1; transform: translateY(-2px) scale(1.06); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .universe-link,
+            .universe-link::before,
+            .universe-link::after { transition: none; }
+            .universe-link:hover::before,
+            .universe-link:focus-visible::before,
+            .universe-link:hover::after,
+            .universe-link:focus-visible::after { animation: none; }
+        }
     </style>
 </head>
 <body class="antialiased">
@@ -189,6 +287,7 @@ body.dark .hy-badge__svg {
             <a href="#munkaim" class="hover:text-[#FF5722] transition-colors">Munkáim</a>
             <a href="#rolam" class="hover:text-[#FF5722] transition-colors">Rólam</a>
             <a href="#kapcsolat" class="hover:text-[#FF5722] transition-colors">Kapcsolat</a>
+            <a href="univerzum.html" class="universe-link">Univerzum</a>
         </nav>
 
         <!-- Hamburger gomb (Mobil) -->
@@ -206,6 +305,7 @@ body.dark .hy-badge__svg {
             <a href="#munkaim" class="mobile-link hover:text-[#FF5722] transition-colors">Munkáim</a>
             <a href="#rolam" class="mobile-link hover:text-[#FF5722] transition-colors">Rólam</a>
             <a href="#kapcsolat" class="mobile-link hover:text-[#FF5722] transition-colors">Kapcsolat</a>
+            <a href="univerzum.html" class="mobile-link universe-link">Univerzum</a>
         </nav>
     </div>
 </header>
@@ -214,7 +314,7 @@ body.dark .hy-badge__svg {
     <div class="flex flex-col md:flex-row items-center gap-12">
         <div class="md:w-1/2 space-y-6 text-center md:text-left">
             <h1 class="text-5xl md:text-7xl font-extrabold leading-tight">
-                Vizuális identitás,<br>ami <span class="underline-playful text-[#1A1A1A]">működik.</span>
+                Vizuális identitás,<br>ami <span class="underline-playful underline-playful--solid text-[#1A1A1A]">működik.</span>
             </h1>
             <p class="text-lg md:text-xl text-gray-600 max-w-lg mx-auto md:mx-0 leading-relaxed">
                 Van egy első körös AI ötleted, terved? 
@@ -681,6 +781,35 @@ body.dark .hy-badge__svg {
             menu.classList.add('hidden');
         });
     });
+</script>
+
+<script>
+    // Betöltés után a látható címek aláhúzása balról jobbra rajzolódik ki.
+    // Az alsóbb szakaszoknál az animáció az első odagörgetéskor indul.
+    (() => {
+        const underlines = document.querySelectorAll('.underline-playful');
+        const reveal = element => element.classList.add('is-underlined');
+        function startUnderlines() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+                !('IntersectionObserver' in window)) {
+                underlines.forEach(reveal);
+                return;
+            }
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    reveal(entry.target);
+                    observer.unobserve(entry.target);
+                });
+            }, { threshold: 0.25 });
+            underlines.forEach(element => observer.observe(element));
+        }
+        if (document.readyState === 'complete') {
+            startUnderlines();
+        } else {
+            window.addEventListener('load', startUnderlines, { once: true });
+        }
+    })();
 </script>
 
 </body>

@@ -42,6 +42,80 @@
         a.font-card:hover .download-label, a.font-card:focus-visible .download-label { background: #FF5722; }
         @media (max-width: 639px) { .font-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
         @media (prefers-reduced-motion: reduce) { .font-card img, .download-label { transition: none; } a.font-card:hover img { transform: none; } }
+        /* Univerzum – fényudvar és apró csillanások egérre / billentyűzetes fókuszra. */
+        .universe-link {
+            position: relative;
+            display: inline-flex;
+            align-self: flex-start;
+            isolation: isolate;
+            white-space: nowrap;
+            border-radius: 4px;
+            transition: color .3s ease, text-shadow .3s ease;
+        }
+        .universe-link::before,
+        .universe-link::after {
+            content: '';
+            position: absolute;
+            pointer-events: none;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity .35s ease, transform .45s ease;
+        }
+        .universe-link::before {
+            inset: -12px -18px;
+            background:
+                radial-gradient(ellipse at 30% 55%, rgba(255,87,34,.48), transparent 62%),
+                radial-gradient(ellipse at 75% 40%, rgba(168,85,247,.40), transparent 65%);
+            filter: blur(9px);
+            transform: scale(.7);
+        }
+        .universe-link::after {
+            inset: -10px -14px;
+            background:
+                radial-gradient(circle at 8% 30%, #FF5722 0 1px, transparent 2px),
+                radial-gradient(circle at 86% 12%, #a855f7 0 1px, transparent 2px),
+                radial-gradient(circle at 95% 76%, #FF5722 0 1.3px, transparent 2.5px),
+                radial-gradient(circle at 25% 94%, #c084fc 0 1px, transparent 2px);
+            transform: translateY(3px) scale(.85);
+        }
+        .universe-link:hover,
+        .universe-link:focus-visible {
+            color: #FF5722;
+            text-shadow: 0 0 10px rgba(255,87,34,.5), 0 0 22px rgba(168,85,247,.35);
+        }
+        .universe-link:hover::before,
+        .universe-link:focus-visible::before {
+            opacity: 1;
+            transform: scale(1);
+            animation: universe-glow 2s ease-in-out .35s infinite alternate;
+        }
+        .universe-link:hover::after,
+        .universe-link:focus-visible::after {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            animation: universe-sparkle 1.7s ease-in-out .35s infinite alternate;
+        }
+        .universe-link:focus-visible {
+            outline: 2px solid #FF5722;
+            outline-offset: 6px;
+        }
+        @keyframes universe-glow {
+            from { opacity: .7; transform: scale(.95); }
+            to { opacity: 1; transform: scale(1.12); }
+        }
+        @keyframes universe-sparkle {
+            from { opacity: .5; transform: translateY(1px) scale(.97); }
+            to { opacity: 1; transform: translateY(-2px) scale(1.06); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .universe-link,
+            .universe-link::before,
+            .universe-link::after { transition: none; }
+            .universe-link:hover::before,
+            .universe-link:focus-visible::before,
+            .universe-link:hover::after,
+            .universe-link:focus-visible::after { animation: none; }
+        }
     </style>
 </head>
 <body class="antialiased flex flex-col min-h-screen">
@@ -56,6 +130,7 @@
             <a href="munkaim.html" class="hover:text-[#FF5722] transition-colors">Munkáim</a>
             <a href="index.html#rolam" class="hover:text-[#FF5722] transition-colors">Rólam</a>
             <a href="#kapcsolat" class="hover:text-[#FF5722] transition-colors">Kapcsolat</a>
+            <a href="univerzum.html" class="universe-link">Univerzum</a>
         </nav>
 
         <!-- Hamburger gomb (Mobil) -->
@@ -73,6 +148,7 @@
             <a href="munkaim.html" class="mobile-link hover:text-[#FF5722] transition-colors">Munkáim</a>
             <a href="index.html#rolam" class="mobile-link hover:text-[#FF5722] transition-colors">Rólam</a>
             <a href="#kapcsolat" class="mobile-link hover:text-[#FF5722] transition-colors">Kapcsolat</a>
+            <a href="univerzum.html" class="mobile-link universe-link">Univerzum</a>
         </nav>
     </div>
 </header>
@@ -80,7 +156,7 @@
 <main class="flex-grow pt-32 pb-24 md:pt-48">
     <div class="max-w-7xl mx-auto px-6">
         <h1 class="text-4xl md:text-5xl font-bold mb-6 text-center">
-            Letölthető fontok<span class="underline-playful"></span>
+            Letölthető <span class="underline-playful">fontok</span>
         </h1>
         <p class="text-center text-gray-600 mb-16">Kattints a képre a betűtípus letöltéséhez!</p>
         <div class="font-grid" aria-label="Letölthető betűtípusok">
